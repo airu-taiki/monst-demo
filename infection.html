@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monst-style Safe Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page-infection">
+  <div class="phone-frame infection-stage" id="stage">
+    <div class="stage-layer" id="stageLayer"></div>
+    <div class="scan-lines"></div>
+    <div class="hud-top">
+      <div class="boss-warning mini">⚠ BOSS WARNING</div>
+      <div class="stage-start hidden" id="stageStart">STAGE START</div>
+    </div>
+
+    <div class="boss-card hidden" id="bossCard">
+      <div class="boss-name">BOSS：Mirai</div>
+      <div class="hp-wrap">
+        <span>HP</span>
+        <div class="hp-bar"><div class="hp-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="mid-status" id="midStatus">通信中...</div>
+    <div class="combo-card hidden" id="comboCard">
+      <div class="friendship">友情コンボ：イルカ乱舞</div>
+      <div class="hits"><span id="hitCount">1</span> Hits</div>
+    </div>
+
+    <div class="strike-card hidden" id="strikeCard">
+      <div class="strike-label">STRIKE SHOT</div>
+      <div class="strike-name">SS：DISCLOSE FLICK</div>
+    </div>
+
+    <div class="system-card hidden" id="systemCard">System Error</div>
+    <div class="shutdown hidden" id="shutdownCard">
+      <div class="shutdown-title">System Failure</div>
+    </div>
+
+    <div class="psa hidden" id="psaCard">
+      <div class="psa-line">そのリンク、本当に安全ですか？</div>
+      <div class="psa-line secondary">初期パスワード、変更していますか？</div>
+      <div class="psa-note">※ これは演出です</div>
+    </div>
+
+    <div class="controls">
+      <button id="startBtn">演出スタート</button>
+      <button id="resetBtn" class="secondary-btn">リセット</button>
+    </div>
+  </div>
+
+  <script>
+    const stageLayer = document.getElementById('stageLayer');
+    const midStatus = document.getElementById('midStatus');
+    const stageStart = document.getElementById('stageStart');
+    const bossCard = document.getElementById('bossCard');
+    const comboCard = document.getElementById('comboCard');
+    const strikeCard = document.getElementById('strikeCard');
+    const systemCard = document.getElementById('systemCard');
+    const shutdownCard = document.getElementById('shutdownCard');
+    const psaCard = document.getElementById('psaCard');
+    const hitCount = document.getElementById('hitCount');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const stage = document.getElementById('stage');
+
+    let timers = [];
+    let dolphinIntervals = [];
+
+    function schedule(fn, delay) {
+      const t = setTimeout(fn, delay);
+      timers.push(t);
+    }
+
+    function clearAll() {
+      timers.forEach(clearTimeout);
+      timers = [];
+      dolphinIntervals.forEach(clearInterval);
+      dolphinIntervals = [];
+    }
+
+    function makeDolphin(size = 64, duration = 4500, extraClass = '') {
+      const d = document.createElement('div');
+      d.className = `dolphin ${extraClass}`;
+      d.style.top = Math.random() * 70 + 8 + '%';
+      d.style.left = '-20%';
+      d.style.width = size + 'px';
+      d.style.height = Math.round(size * 0.6) + 'px';
+      d.style.animationDuration = duration + 'ms';
+      d.innerHTML = `
+        <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M15 70 C 55 15, 120 5, 178 38 C 193 46, 207 62, 196 72 C 177 88, 144 84, 128 80 C 120 100, 100 110, 75 102 C 86 90, 86 83, 84 76 C 62 84, 36 84, 15 70 Z" fill="#82d8ff" stroke="#dff8ff" stroke-width="5" />
+          <path d="M139 24 L 121 4 L 126 36 Z" fill="#82d8ff" stroke="#dff8ff" stroke-width="4" />
+          <path d="M198 62 L 218 44 L 210 74 Z" fill="#82d8ff" stroke="#dff8ff" stroke-width="4" />
+          <circle cx="160" cy="50" r="4.5" fill="#001821" />
+        </svg>`;
+      stageLayer.appendChild(d);
+      d.addEventListener('animationend', () => d.remove());
+      return d;
+    }
+
+    function spawnWave(count, size, speed) {
+      for (let i = 0; i < count; i++) {
+        schedule(() => makeDolphin(size, speed + Math.random() * 1200), i * 120);
+      }
+    }
+
+    function startLoop() {
+      const loop = setInterval(() => {
+        const size = 52 + Math.random() * 36;
+        makeDolphin(size, 1800 + Math.random() * 1500, Math.random() > 0.7 ? 'reverse' : '');
+      }, 140);
+      dolphinIntervals.push(loop);
+    }
+
+    function countHits(values, interval = 120) {
+      values.forEach((v, i) => {
+        schedule(() => {
+          hitCount.textContent = v;
+          if (i % 2 === 0) stage.classList.toggle('impact');
+        }, i * interval);
+      });
+    }
+
+    function resetScene() {
+      clearAll();
+      stage.className = 'phone-frame infection-stage';
+      stageLayer.innerHTML = '';
+      midStatus.textContent = '通信中...';
+      midStatus.classList.remove('hidden');
+      [stageStart, bossCard, comboCard, strikeCard, systemCard, shutdownCard, psaCard].forEach(el => el.classList.add('hidden'));
+      hitCount.textContent = '1';
+    }
+
+    function startSequence() {
+      resetScene();
+      startBtn.disabled = true;
+
+      schedule(() => makeDolphin(70, 5000), 400);
+      schedule(() => spawnWave(3, 68, 4200), 1800);
+      schedule(() => {
+        midStatus.textContent = 'Loading...';
+        stage.classList.add('glitching');
+      }, 3200);
+      schedule(() => stageStart.classList.remove('hidden'), 4500);
+      schedule(() => bossCard.classList.remove('hidden'), 5200);
+      schedule(() => {
+        comboCard.classList.remove('hidden');
+        startLoop();
+        countHits([1,5,12,27,56,98], 180);
+      }, 6500);
+      schedule(() => {
+        strikeCard.classList.remove('hidden');
+        stage.classList.add('super-impact');
+      }, 8400);
+      schedule(() => countHits([98,150,240,360], 150), 9000);
+      schedule(() => {
+        systemCard.classList.remove('hidden');
+        stage.classList.add('meltdown');
+      }, 10200);
+      schedule(() => {
+        shutdownCard.classList.remove('hidden');
+        comboCard.classList.add('hidden');
+        strikeCard.classList.add('hidden');
+        stage.classList.add('blackout');
+      }, 11300);
+      schedule(() => {
+        psaCard.classList.remove('hidden');
+        midStatus.classList.add('hidden');
+        stageStart.classList.add('hidden');
+        bossCard.classList.add('hidden');
+        systemCard.classList.add('hidden');
+      }, 12600);
+      schedule(() => {
+        startBtn.disabled = false;
+      }, 14000);
+    }
+
+    startBtn.addEventListener('click', startSequence);
+    resetBtn.addEventListener('click', resetScene);
+    resetScene();
+  </script>
+</body>
+</html>
